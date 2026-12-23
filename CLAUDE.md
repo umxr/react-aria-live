@@ -57,8 +57,9 @@ Run `npm run ci` locally before pushing.
   presets over it; `Announce` (one-off) and `Announcer` (in-modal region) use the
   context.
 - `src/hooks/` — `useAnnounce`, `useAnnouncementQueue`, `useLiveRegion`.
-- `src/test/index.ts` — mock announcer recording (`getAnnouncements`, etc.),
-  exposed via the `./test` entry point.
+- `src/test/index.ts` — records announcements for tests (`getAnnouncements`,
+  etc.), exposed via the `./test` entry point. It subscribes to the provider
+  through `src/utils/listeners.ts` when it is imported.
 
 Design specs and plans live under `docs/superpowers/`.
 

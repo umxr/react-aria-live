@@ -20,6 +20,7 @@ import {
   teardownAnnouncer,
 } from '../utils/announcer.js';
 import { DEFAULT_DEBOUNCE_MS } from '../utils/constants.js';
+import { notifyListeners } from '../utils/listeners.js';
 import { createAnnouncement, isDuplicate } from '../utils/queue.js';
 
 const LiveRegionContext = createContext<LiveRegionContextValue | null>(null);
@@ -29,6 +30,7 @@ export function LiveRegionProvider({
   clearOnUnmount = true,
 }: LiveRegionProviderProps) {
   const [queue, setQueue] = useState<Announcement[]>([]);
+  const notifiedQueueRef = useRef<Announcement[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearTimeoutsRef = useRef<{
     polite: ReturnType<typeof setTimeout> | null;
@@ -61,6 +63,14 @@ export function LiveRegionProvider({
       cancelAllClearTimeouts();
     };
   }, [clearOnUnmount, cancelAllClearTimeouts]);
+
+  // Notify from the committed queue, not from the state updater below, because
+  // StrictMode runs an updater twice.
+  useEffect(() => {
+    const notified = notifiedQueueRef.current;
+    notifiedQueueRef.current = queue;
+    queue.filter((a) => !notified.includes(a)).forEach(notifyListeners);
+  }, [queue]);
 
   const clearQueue = useCallback(() => {
     cancelAllClearTimeouts();

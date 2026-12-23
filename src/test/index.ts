@@ -1,3 +1,5 @@
+import { onAnnouncement } from '../utils/listeners.js';
+
 interface MockAnnouncement {
   message: string;
   priority: 'polite' | 'assertive';
@@ -34,7 +36,7 @@ export function getAnnouncementsByPriority(
     .map((a) => a.message);
 }
 
-// Internal function used by mock announcer
+// Internal: adds one announcement to the record
 export function _recordAnnouncement(
   message: string,
   priority: 'polite' | 'assertive',
@@ -45,3 +47,9 @@ export function _recordAnnouncement(
     timestamp: Date.now(),
   });
 }
+
+// Importing this entry point starts the record. Production code never imports
+// it, so nothing collects messages there.
+onAnnouncement(({ message, priority }) =>
+  _recordAnnouncement(message, priority),
+);
