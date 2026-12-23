@@ -196,29 +196,47 @@ Sequential content like chat messages with `role="log"`.
 The package exports test utilities for verifying announcements in your tests:
 
 ```tsx
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { LiveRegionProvider } from '@umxr/react-aria-live';
 import {
-  getAnnouncements,
   clearMockAnnouncements,
+  getAnnouncements,
 } from '@umxr/react-aria-live/test';
 
+beforeEach(() => {
+  clearMockAnnouncements();
+});
+
 test('announces on save', async () => {
-  render(<SaveButton />);
+  render(
+    <LiveRegionProvider>
+      <SaveButton />
+    </LiveRegionProvider>,
+  );
 
-  await userEvent.click(screen.getByRole('button'));
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-  expect(getAnnouncements()).toContain('Document saved');
+  await waitFor(() =>
+    expect(getAnnouncements()).toContain('Document saved successfully'),
+  );
 });
 ```
 
+Importing `@umxr/react-aria-live/test` starts the record. It holds each message that goes through `announce()`, `<Announce>` or `useLiveRegion()`, and it does not hold a message that the library drops as a duplicate. The record stays until you call `clearMockAnnouncements()`, so call it before each test.
+
+`<LiveRegion>`, `<Alert>`, `<Status>` and `<Log>` render their own region and are not in the record. Find them by role instead: `screen.getByRole('status')`.
+
 **Test utilities:**
 
-| Function                               | Description                            |
-| -------------------------------------- | -------------------------------------- |
-| `getAnnouncements()`                   | Get all announcement messages          |
-| `getLastAnnouncement()`                | Get the most recent announcement       |
-| `hasAnnouncement(message)`             | Check if a message was announced       |
-| `clearMockAnnouncements()`             | Clear the announcement history         |
-| `getAnnouncementsByPriority(priority)` | Get announcements filtered by priority |
+| Function                               | Description                                                 |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `getAnnouncements()`                   | Get all announcement messages                               |
+| `getLastAnnouncement()`                | Get the most recent announcement                            |
+| `hasAnnouncement(message)`             | Check if a message was announced                            |
+| `clearMockAnnouncements()`             | Clear the announcement history                              |
+| `getAnnouncementsByPriority(priority)` | Get announcement messages filtered by priority              |
+| `getAnnouncementsWithPriority()`       | Get all announcements with their `priority` and `timestamp` |
 
 ## Best Practices
 
